@@ -6,15 +6,18 @@
 // taking a direct dependency on @nimbus-dev/sdk.
 export type {
   AgentBrief,
+  AgentBriefBase,
   AgentName,
   BriefFor,
   CatalogServiceSource,
   CatalogSourced,
   CatchupBrief,
+  CatchupSection,
   ChangelogBrief,
   ChangelogCounts,
   ChangelogRow,
   ConflictBrief,
+  ConflictFinding,
   DecisionEvidence,
   DecisionsBrief,
   DecisionsEntry,
@@ -29,10 +32,12 @@ export type {
   ExcellenceLane,
   ExcellenceService,
   ExpertBrief,
+  ExpertFinding,
   ExtractionSource,
   GapCategory,
   GapNote,
   GhostBrief,
+  GhostFinding,
   GlossaryBrief,
   GlossaryDefinitionSource,
   GlossaryEntry,
@@ -40,6 +45,8 @@ export type {
   GlossarySourceRef,
   HuddleBrief,
   ImpactBrief,
+  ImpactFinding,
+  ItemType,
   JanitorBrief,
   NegotiateAgentActions,
   NegotiateAuthoredPrs,
@@ -124,6 +131,7 @@ export {
   type PreflightParams,
   type PremortemParams,
   type StandupParams,
+  type SupportedAgentName,
   type WhyParams,
 } from "./agents.js";
 export type {
@@ -486,6 +494,7 @@ export type {
   RegistrySearchResult,
   RegistryVerifiedPublisher,
 } from "./registry.js";
+export type { QueryItemsParams, QueryItemsResult } from "./search.js";
 export {
   SECURITY_SCAN_RUNNING,
   type SecurityFinding,
@@ -545,6 +554,7 @@ export {
   defaultPosixSocketDir,
   envNonEmpty,
   fallbackDirPath,
+  type PosixPlatform,
   physicalPath,
   privateSocketDirFor,
   SocketDirUnsafeError,
