@@ -38,6 +38,8 @@
     "test": "bun test",
     "test:coverage": "bun test --coverage --coverage-reporter=lcov",
     "verify:sdk": "bun run scripts/verify-against-local-sdk.ts",
+    "api:surface": "bun run scripts/api-surface.ts",
+    "check:dist": "bun run scripts/check-dist.ts",
     "prepublishOnly": "bun run build && bun run typecheck && bun test"
   },
   "dependencies": {
