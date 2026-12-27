@@ -14,6 +14,36 @@ const STAR = /^export( type)? \* from "(\.[^"]+)\.js"$/;
 const LIST = /^export( type)? \{([^{}]*)\} from "[^"]+"$/;
 const ITEM = /^(type )?([A-Za-z_$][\w$]*)$/;
 
+interface Exported {
+  readonly name: string;
+  readonly kind: SurfaceKind;
+}
+
+/** The statements of a file that holds only exports, without comments and on one line each. */
+function statementsOf(source: string): string[] {
+  // One pass for both comment forms: a `/*` inside a line comment opens nothing.
+  const code = source.replaceAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+  return code
+    .split(";")
+    .map((raw) => raw.trim().replaceAll(/\s+/g, " "))
+    .filter((statement) => statement !== "");
+}
+
+/** The names of one `export { … } from` statement; any other form is an error. */
+function listedIn(statement: string, file: string, typeOnly: boolean): Exported[] {
+  const list = LIST.exec(statement);
+  if (list === null) throw new Error(`${file}: unknown export form: ${statement}`);
+  const items = (list[2] ?? "").split(",").map((part) => part.trim());
+  return items
+    .filter((item) => item !== "")
+    .map((text) => {
+      const item = ITEM.exec(text);
+      if (item === null) throw new Error(`${file}: unknown export item: ${text}`);
+      const isType = typeOnly || list[1] !== undefined || item[1] !== undefined;
+      return { name: item[2] ?? "", kind: isType ? "type" : "value" };
+    });
+}
+
 /**
  * Every name `entry` exports. It reads only explicit export lists and `export * from` a relative
  * file; anything else is an error, so no export can go unlisted.
@@ -24,32 +54,18 @@ export function readSurface(
 ): Map<string, SurfaceKind> {
   const surface = new Map<string, SurfaceKind>();
 
-  const add = (name: string, kind: SurfaceKind, file: string): void => {
-    // `export *` silently drops a name that two files both export.
-    if (surface.has(name)) throw new Error(`${file}: "${name}" is exported twice`);
-    surface.set(name, kind);
-  };
-
   const readFileExports = (file: string, typeOnly: boolean): void => {
-    // One pass for both comment forms: a `/*` inside a line comment opens nothing.
-    const code = readFile(file).replaceAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
-    for (const raw of code.split(";")) {
-      const statement = raw.trim().replaceAll(/\s+/g, " ");
-      if (statement === "") continue;
+    for (const statement of statementsOf(readFile(file))) {
       const star = STAR.exec(statement);
       if (star !== null) {
         const target = join(dirname(file), `${star[2] ?? ""}.ts`);
         readFileExports(target, typeOnly || star[1] !== undefined);
         continue;
       }
-      const list = LIST.exec(statement);
-      if (list === null) throw new Error(`${file}: unknown export form: ${statement}`);
-      for (const part of (list[2] ?? "").split(",")) {
-        if (part.trim() === "") continue;
-        const item = ITEM.exec(part.trim());
-        if (item === null) throw new Error(`${file}: unknown export item: ${part.trim()}`);
-        const isType = typeOnly || list[1] !== undefined || item[1] !== undefined;
-        add(item[2] ?? "", isType ? "type" : "value", file);
+      for (const { name, kind } of listedIn(statement, file, typeOnly)) {
+        // `export *` silently drops a name that two files both export.
+        if (surface.has(name)) throw new Error(`${file}: "${name}" is exported twice`);
+        surface.set(name, kind);
       }
     }
   };
@@ -58,10 +74,13 @@ export function readSurface(
   return surface;
 }
 
+/** The order of `Array.prototype.sort()`, which does not depend on the machine's language. */
+const byCodeUnit = (a: string, b: string): number => Number(a > b) - Number(a < b);
+
 export function formatSurface(surface: ReadonlyMap<string, SurfaceKind>): string {
   return [...surface]
     .map(([name, kind]) => `${name} ${kind}`)
-    .sort()
+    .sort(byCodeUnit)
     .map((line) => `${line}\n`)
     .join("");
 }
