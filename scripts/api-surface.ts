@@ -31,9 +31,8 @@ export function readSurface(
   };
 
   const readFileExports = (file: string, typeOnly: boolean): void => {
-    const code = readFile(file)
-      .replaceAll(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(/^\s*\/\/.*$/gm, "");
+    // One pass for both comment forms: a `/*` inside a line comment opens nothing.
+    const code = readFile(file).replaceAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
     for (const raw of code.split(";")) {
       const statement = raw.trim().replaceAll(/\s+/g, " ");
       if (statement === "") continue;

@@ -40,7 +40,7 @@
     "verify:sdk": "bun run scripts/verify-against-local-sdk.ts",
     "api:surface": "bun run scripts/api-surface.ts",
     "check:dist": "bun run scripts/check-dist.ts",
-    "prepublishOnly": "bun run build && bun run typecheck && bun test"
+    "prepublishOnly": "bun run build && bun run check:dist && bun run typecheck && bun test"
   },
   "dependencies": {
     "@nimbus-dev/sdk": "^4.0.0"

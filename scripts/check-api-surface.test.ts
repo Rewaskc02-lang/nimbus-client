@@ -62,6 +62,16 @@ describe("the surface reader", () => {
     expect(formatSurface(surface)).toBe("Four type\nThree type\nTwo type\none value\n");
   });
 
+  test("a comment hides no export", () => {
+    const surface = read({
+      "src/index.ts": `// the files under src/*
+        export type { Hidden } from "./a.js"; // not */ a comment's end
+        /** A block; with // two slashes */
+        export { shown } from "./b.js";`,
+    });
+    expect(formatSurface(surface)).toBe("Hidden type\nshown value\n");
+  });
+
   test.each([
     `export const one = 1;`,
     `export default one;`,

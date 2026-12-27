@@ -322,10 +322,10 @@ abandoned and superseded, never retagged.
   the trusted-publisher binding authenticates the workflow and attaches provenance. The
   job preflights `ACTIONS_ID_TOKEN_REQUEST_TOKEN` and npm ≥ 11.5.1 *before* publishing,
   because npm cannot unpublish after 72 h.
-- **A laptop publish is not just discouraged — it skips gates.** `prepublishOnly` runs
-  only `build && typecheck && bun test`: **no lint and no `check:dist`** — the check that exists
-  because CI once shipped a broken artifact. The
-  version would also land without provenance and be unrecoverable after 72 h.
+- **A laptop publish is not just discouraged — it skips gates.** `prepublishOnly` runs `build`,
+  `check:dist`, `typecheck` and `bun test`, on one OS and without lint. It also rebuilds `dist/`, so
+  what npm gets is what `check:dist` read last. The version would land without provenance and be
+  unrecoverable after 72 h.
 - A publish job can go red *after* a successful publish: the tarball-signature step
   retries install+audit eight times because the packument and the attestation propagate
   independently. Both have already reddened a good release (0.6.0, 0.6.1). Re-running
@@ -342,6 +342,7 @@ key-file name. Nothing in THIS repo can see the others, so the fixed vectors in
 `parseHex32`, `proofKeyFileName`) to hold them equal to the CLI's copy, which Nimbus holds equal to the gateway's. It runs against
 the version Nimbus pins (§ 1). So those exports are load-bearing for Nimbus CI; removing one breaks
 it at the next pin bump. `connectorAuth()` is the only secret method
-on `NimbusClient`; `ProvingIPCClient` holds the whole list for direct transport users. A
-gateway that adds a secret method changes all four copies in the same release train.
+on `NimbusClient`; `ProvingIPCClient` holds the whole list for direct transport users, and proves
+before every `honeytoken.` method too (`needsProvenConnection`). A gateway that adds a secret method
+changes all four copies in the same release train.
 
