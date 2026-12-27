@@ -29,9 +29,9 @@ export type ProvingIPCClientOptions = IPCClientOptions & {
 
 /**
  * An `IPCClient` that proves the gateway before it sends a secret-carrying method
- * ({@link SECRET_IPC_METHODS}) or any `honeytoken.` method: it holds such a call until this connection has completed the
- * gateway's handshake, and sends nothing to a process that cannot complete it — the call rejects
- * with a {@link GatewayProofError}. Other methods are untouched.
+ * ({@link SECRET_IPC_METHODS}) or any `honeytoken.` method: it holds such a call until this
+ * connection has completed the gateway's handshake, and sends nothing to a process that cannot
+ * complete it — the call rejects with a {@link GatewayProofError}. Other methods are untouched.
  *
  * One proof per connection, shared by concurrent calls; a `disconnect()` or the connection
  * closing clears it, and the next connection proves again with the key file read fresh.
